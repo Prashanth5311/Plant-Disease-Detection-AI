@@ -1,0 +1,2 @@
+model,number_of_classes,image_size,batch_size,accuracy,precision_macro,recall_macro,f1_macro,training_time_seconds,test_inference_time_seconds
+MobileNetV2,38,160,16,0.9337172261700564,0.9391686000502057,0.9147387186619524,0.9221019095741196,3098.7346720695496,109.06835579872131

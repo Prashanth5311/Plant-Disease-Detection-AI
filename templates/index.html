@@ -1,0 +1,1338 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PlantCare AI | Plant Disease Detection</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f4f8f3;
+            color: #20352a;
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            background: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.04);
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 800;
+            color: #21844b;
+        }
+
+        .logo span {
+            color: #263c30;
+        }
+
+        .nav-tag {
+            background: #e8f6ec;
+            color: #21844b;
+            padding: 9px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* HERO */
+
+        .hero {
+            text-align: center;
+            padding: 55px 20px 35px;
+        }
+
+        .hero-label {
+            display: inline-block;
+            background: #e2f4e7;
+            color: #208148;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            font-size: clamp(30px, 5vw, 45px);
+            font-weight: 800;
+            margin-bottom: 15px;
+            color: #193b29;
+        }
+
+        .hero h1 span {
+            color: #2d9957;
+        }
+
+        .hero p {
+            color: #718077;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        /* MAIN */
+
+        .main-container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 15px 20px 60px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 35px rgba(30,70,40,0.06);
+            border: 1px solid #edf2ed;
+        }
+
+        .card h2 {
+            font-size: 19px;
+            margin-bottom: 10px;
+        }
+
+        .card-description {
+            font-size: 13px;
+            color: #839087;
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+
+        /* UPLOAD */
+
+        .upload-area {
+            display: block;
+            border: 2px dashed #acd5b6;
+            background: #f7fcf8;
+            border-radius: 16px;
+            padding: 35px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: #269653;
+            background: #eff9f1;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .upload-area h3 {
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .upload-area p {
+            color: #8a978e;
+            font-size: 12px;
+        }
+
+        .upload-area input {
+            display: none;
+        }
+
+        .browse {
+            color: #23934f;
+            font-weight: 700;
+        }
+
+        /* PREVIEW */
+
+        .preview-container {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .preview-container img {
+            max-width: 100%;
+            max-height: 230px;
+            border-radius: 12px;
+            object-fit: contain;
+        }
+
+        .file-name {
+            font-size: 12px;
+            color: #64746a;
+            margin-top: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .remove-image {
+            background: #fff0f0;
+            color: #c0392b;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            margin-top: 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        /* BUTTON */
+
+        .detect-btn {
+            width: 100%;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #218d4b, #35b96a);
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            margin-top: 22px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .detect-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(35,150,80,0.25);
+        }
+
+        .detect-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 15px;
+            color: #269653;
+            font-size: 13px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            border: 2px solid #ccebd4;
+            border-top-color: #269653;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* RESULT */
+
+        .result-card {
+            background: linear-gradient(145deg, #f1faf3, #ffffff);
+            border: 1px solid #d9eddd;
+        }
+
+        .result-label {
+            color: #23934f;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .result-name {
+            font-size: 21px;
+            color: #1d5834;
+            margin-bottom: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .confidence-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .progress {
+            height: 11px;
+            background: #dfeee2;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #38a85c, #76cf83);
+            border-radius: 20px;
+            transition: width 1s ease;
+        }
+
+        .confidence-note {
+            font-size: 11px;
+            color: #849187;
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+
+        /* TREATMENT */
+
+        .treatment-section {
+            margin-top: 27px;
+            padding: 20px;
+            background: #f5faf5;
+            border: 1px solid #dceede;
+            border-radius: 15px;
+        }
+
+        .treatment-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .treatment-heading > span {
+            font-size: 30px;
+        }
+
+        .treatment-heading h3 {
+            font-size: 17px;
+            color: #205c35;
+            margin-bottom: 5px;
+        }
+
+        .treatment-heading p {
+            font-size: 11px;
+            color: #829087;
+        }
+
+        .treatment-item {
+            background: white;
+            padding: 15px;
+            border-radius: 11px;
+            margin-bottom: 12px;
+            border-left: 4px solid #43a766;
+        }
+
+        .treatment-item h4 {
+            font-size: 13px;
+            color: #28623d;
+            margin-bottom: 8px;
+        }
+
+        .treatment-item p {
+            font-size: 12px;
+            line-height: 1.8;
+            color: #647269;
+        }
+
+        .treatment-warning {
+            background: #fff8e8;
+            border-left: 4px solid #e5a52e;
+            padding: 14px;
+            border-radius: 10px;
+            margin-top: 12px;
+            font-size: 11px;
+            line-height: 1.8;
+            color: #795b20;
+        }
+
+        /* GRAD CAM */
+
+        .gradcam {
+            margin-top: 25px;
+            border-top: 1px solid #e5eee6;
+            padding-top: 22px;
+        }
+
+        .gradcam h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .gradcam p {
+            font-size: 12px;
+            color: #849187;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .gradcam img {
+            width: 100%;
+            max-height: 270px;
+            object-fit: contain;
+            border-radius: 12px;
+            background: #edf3ee;
+        }
+
+        /* EMPTY RESULT */
+
+        .empty-result {
+            display: flex;
+            min-height: 340px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #9aa99e;
+        }
+
+        .empty-result .icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        .empty-result h3 {
+            color: #53675a;
+            margin-bottom: 8px;
+        }
+
+        .empty-result p {
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* ERROR */
+
+        .error {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff0f0;
+            color: #c0392b;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        /* FEATURES */
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .feature {
+            background: white;
+            padding: 22px;
+            text-align: center;
+            border-radius: 15px;
+            border: 1px solid #edf2ed;
+        }
+
+        .feature-icon {
+            font-size: 27px;
+            margin-bottom: 12px;
+        }
+
+        .feature h3 {
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .feature p {
+            color: #87938a;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        /* FOOTER */
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            font-size: 12px;
+            color: #87938a;
+            background: white;
+            line-height: 1.8;
+        }
+
+        @media(max-width: 750px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                padding: 18px 5%;
+            }
+
+            .hero {
+                padding-top: 40px;
+            }
+
+            .card {
+                padding: 22px;
+            }
+        }
+
+        @media(max-width: 400px) {
+            .nav-tag {
+                font-size: 9px;
+                padding: 7px 9px;
+            }
+
+            .logo {
+                font-size: 19px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+
+<nav class="navbar">
+
+    <div class="logo">
+        🌿 PlantCare <span>AI</span>
+    </div>
+
+    <div class="nav-tag">
+        ● AI POWERED SYSTEM
+    </div>
+
+</nav>
+
+
+<!-- HERO -->
+
+<section class="hero">
+
+    <div class="hero-label">
+        🌱 SMART AGRICULTURE TECHNOLOGY
+    </div>
+
+    <h1>
+        Plant Disease <span>Detection</span>
+    </h1>
+
+    <p>
+        Protect your plants with Artificial Intelligence.<br>
+        Upload a leaf image and let our deep learning model
+        analyze its health.
+    </p>
+
+</section>
+
+
+<!-- MAIN CONTAINER -->
+
+<div class="main-container">
+
+    <div class="dashboard">
+
+        <!-- UPLOAD CARD -->
+
+        <div class="card">
+
+            <h2>📷 Upload Leaf Image</h2>
+
+            <p class="card-description">
+                Select a clear image of a plant leaf to identify
+                possible diseases.
+            </p>
+
+            <form method="POST"
+                  enctype="multipart/form-data"
+                  id="uploadForm">
+
+                <label class="upload-area" id="dropArea">
+
+                    <div class="upload-icon">🍃</div>
+
+                    <h3>Drag & Drop your image here</h3>
+
+                    <p>
+                        or <span class="browse">browse files</span>
+                    </p>
+
+                    <p style="margin-top:12px">
+                        JPG, JPEG, PNG or WEBP supported
+                    </p>
+
+                    <input type="file"
+                           name="image"
+                           id="imageInput"
+                           accept="image/jpeg,image/png,image/webp"
+                           required>
+
+                </label>
+
+
+                <!-- IMAGE PREVIEW -->
+
+                <div class="preview-container" id="previewContainer">
+
+                    <img id="previewImage" alt="Selected plant leaf preview">
+
+                    <p class="file-name" id="fileName"></p>
+
+                    <button type="button"
+                            class="remove-image"
+                            id="removeImage">
+                        ✕ Remove Image
+                    </button>
+
+                </div>
+
+
+                <button type="submit"
+                        class="detect-btn"
+                        id="detectButton">
+
+                    🔍 Detect Plant Disease
+
+                </button>
+
+
+                <div class="loading" id="loading">
+
+                    <span class="spinner"></span>
+
+                    AI is analyzing your plant image...
+                    Please wait.
+
+                </div>
+
+            </form>
+
+
+            {% if error %}
+
+                <div class="error">
+                    ⚠️ {{ error }}
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- RESULT CARD -->
+
+        <div class="card result-card">
+
+            {% if result %}
+
+                <div class="result-label">
+                    ✓ ANALYSIS COMPLETED
+                </div>
+
+                <h2>Prediction Result</h2>
+
+                <h3 class="result-name" id="diseaseName">
+                    {{ result }}
+                </h3>
+
+
+                <!-- CONFIDENCE -->
+
+                <div class="confidence-header">
+
+                    <span>Model Confidence</span>
+
+                    <span>{{ confidence }}%</span>
+
+                </div>
+
+                <div class="progress">
+
+                    <div class="progress-fill"
+                         style="width: {{ confidence }}%">
+                    </div>
+
+                </div>
+
+                <p class="confidence-note">
+                    Confidence score generated by the trained
+                    deep learning model. It is not a guarantee
+                    of diagnostic accuracy.
+                </p>
+
+
+                <!-- DISEASE TREATMENT -->
+
+                <div class="treatment-section">
+
+                    <div class="treatment-heading">
+
+                        <span>🌱</span>
+
+                        <div>
+
+                            <h3>What Should You Do?</h3>
+
+                            <p>
+                                Disease management and treatment recommendations
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div id="treatmentContent">
+
+                        <!-- JavaScript inserts recommendations here -->
+
+                    </div>
+
+                </div>
+
+
+                <!-- GRAD CAM -->
+
+                {% if heatmap_url %}
+
+                    <div class="gradcam">
+
+                        <h3>🧠 Grad-CAM Explanation</h3>
+
+                        <p>
+                            The heatmap highlights image regions
+                            that influenced the model's prediction.
+                        </p>
+
+                        <img src="{{ heatmap_url }}"
+                             alt="Grad-CAM heatmap visualization">
+
+                    </div>
+
+                {% endif %}
+
+            {% else %}
+
+                <div class="empty-result">
+
+                    <div class="icon">🌿</div>
+
+                    <h3>Analysis Results</h3>
+
+                    <p>
+                        Your prediction will appear here.<br>
+                        Upload a plant leaf image to get started.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- FEATURES -->
+
+    <div class="features">
+
+        <div class="feature">
+
+            <div class="feature-icon">🤖</div>
+
+            <h3>AI Powered Detection</h3>
+
+            <p>
+                Deep learning technology analyzes plant leaf images.
+            </p>
+
+        </div>
+
+
+        <div class="feature">
+
+            <div class="feature-icon">🎯</div>
+
+            <h3>Confidence Score</h3>
+
+            <p>
+                View the model's confidence for its prediction.
+            </p>
+
+        </div>
+
+
+        <div class="feature">
+
+            <div class="feature-icon">🧠</div>
+
+            <h3>Explainable AI</h3>
+
+            <p>
+                Grad-CAM helps visualize important image regions.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    🌿 PlantCare AI | Deep Learning Based Plant Disease Detection System
+
+    <br>
+
+    Developed as an M.Tech Computer Science Research Project
+
+</footer>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+    const imageInput = document.getElementById("imageInput");
+
+    const dropArea = document.getElementById("dropArea");
+
+    const previewContainer = document.getElementById("previewContainer");
+
+    const previewImage = document.getElementById("previewImage");
+
+    const fileName = document.getElementById("fileName");
+
+    const uploadForm = document.getElementById("uploadForm");
+
+    const detectButton = document.getElementById("detectButton");
+
+    const loading = document.getElementById("loading");
+
+    const removeImage = document.getElementById("removeImage");
+
+
+    // IMAGE PREVIEW
+
+    function showPreview(file) {
+
+        if (!file) return;
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+
+            alert("Please select a JPG, PNG or WEBP image.");
+
+            imageInput.value = "";
+
+            return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+
+            alert("Image size must be less than 10 MB.");
+
+            imageInput.value = "";
+
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+
+            previewImage.src = e.target.result;
+
+            previewContainer.style.display = "block";
+
+            fileName.textContent = file.name;
+
+        };
+
+        reader.readAsDataURL(file);
+
+    }
+
+
+    // FILE INPUT CHANGE
+
+    imageInput.addEventListener("change", function() {
+
+        showPreview(this.files[0]);
+
+    });
+
+
+    // REMOVE IMAGE
+
+    removeImage.addEventListener("click", function() {
+
+        imageInput.value = "";
+
+        previewImage.src = "";
+
+        previewContainer.style.display = "none";
+
+    });
+
+
+    // DRAG OVER
+
+    dropArea.addEventListener("dragover", function(e) {
+
+        e.preventDefault();
+
+        dropArea.classList.add("dragover");
+
+    });
+
+
+    // DRAG LEAVE
+
+    dropArea.addEventListener("dragleave", function() {
+
+        dropArea.classList.remove("dragover");
+
+    });
+
+
+    // DROP IMAGE
+
+    dropArea.addEventListener("drop", function(e) {
+
+        e.preventDefault();
+
+        dropArea.classList.remove("dragover");
+
+        const file = e.dataTransfer.files[0];
+
+        if (!file) return;
+
+        const dataTransfer = new DataTransfer();
+
+        dataTransfer.items.add(file);
+
+        imageInput.files = dataTransfer.files;
+
+        showPreview(file);
+
+    });
+
+
+    // FORM SUBMISSION
+
+    uploadForm.addEventListener("submit", function(e) {
+
+        if (!imageInput.files.length) {
+
+            e.preventDefault();
+
+            alert("Please upload a plant leaf image.");
+
+            return;
+
+        }
+
+        detectButton.disabled = true;
+
+        detectButton.textContent = "Analyzing Image...";
+
+        loading.style.display = "block";
+
+    });
+
+
+    // DISEASE MANAGEMENT DATABASE
+
+    const diseaseElement = document.getElementById("diseaseName");
+
+    const treatmentContent = document.getElementById("treatmentContent");
+
+
+    if (diseaseElement && treatmentContent) {
+
+        const disease = diseaseElement.textContent
+            .trim()
+            .toLowerCase()
+            .replace(/[_-]+/g, " ");
+
+        let advice = null;
+
+
+        // HEALTHY PLANT
+
+        if (disease.includes("healthy")) {
+
+            advice = {
+
+                description:
+                    "The model classified this leaf as healthy. No visible disease pattern was identified.",
+
+                symptoms:
+                    "The leaf is classified as healthy based on the image analysis.",
+
+                treatment:
+                    "No disease treatment is required. Continue normal plant care and monitor the plant regularly.",
+
+                prevention:
+                    "Maintain proper watering, balanced nutrition, adequate sunlight and regular monitoring."
+
+            };
+
+        }
+
+
+        // EARLY BLIGHT
+
+        else if (disease.includes("early blight")) {
+
+            advice = {
+
+                description:
+                    "Early blight is a fungal disease commonly affecting tomato and potato plants.",
+
+                symptoms:
+                    "Brown circular spots, often with concentric rings, and yellowing of surrounding leaves.",
+
+                treatment:
+                    "Remove badly affected leaves. Improve air circulation and avoid overhead watering. For severe cases, consult an agricultural expert about a locally registered fungicide.",
+
+                prevention:
+                    "Practice crop rotation, avoid wetting foliage and remove infected plant debris."
+
+            };
+
+        }
+
+
+        // LATE BLIGHT
+
+        else if (disease.includes("late blight")) {
+
+            advice = {
+
+                description:
+                    "Late blight is a serious disease caused by Phytophthora infestans.",
+
+                symptoms:
+                    "Dark, water-soaked leaf patches that may spread rapidly, sometimes with white growth underneath.",
+
+                treatment:
+                    "Remove and safely dispose of infected plant material. Avoid moving through wet crops. Seek prompt agricultural advice about appropriate registered disease-control products.",
+
+                prevention:
+                    "Use healthy planting material, improve drainage and monitor crops during cool, wet weather."
+
+            };
+
+        }
+
+
+        // POWDERY MILDEW
+
+        else if (disease.includes("powdery mildew")) {
+
+            advice = {
+
+                description:
+                    "Powdery mildew is a fungal disease affecting many types of plants.",
+
+                symptoms:
+                    "White powder-like patches on the upper or lower leaf surface.",
+
+                treatment:
+                    "Remove severely infected leaves and improve airflow. Ask an agricultural expert about suitable registered fungicides if the infection spreads.",
+
+                prevention:
+                    "Avoid overcrowding, monitor leaves regularly and maintain good plant hygiene."
+
+            };
+
+        }
+
+
+        // RUST DISEASE
+
+        else if (disease.includes("rust")) {
+
+            advice = {
+
+                description:
+                    "Rust is a fungal disease that affects leaves and can reduce plant growth.",
+
+                symptoms:
+                    "Orange, yellow, brown or reddish powdery spots on leaves.",
+
+                treatment:
+                    "Remove heavily infected leaves where practical. Consult an agricultural expert for crop-specific disease management.",
+
+                prevention:
+                    "Maintain plant spacing, remove infected debris and avoid prolonged leaf wetness."
+
+            };
+
+        }
+
+
+        // MOSAIC VIRUS / YELLOW LEAF CURL
+
+        else if (
+            disease.includes("mosaic") ||
+            disease.includes("yellow leaf curl")
+        ) {
+
+            advice = {
+
+                description:
+                    "This may be a viral disease that affects plant growth and leaf development.",
+
+                symptoms:
+                    "Mosaic-like yellow and green patterns, leaf curling, distortion and stunted growth.",
+
+                treatment:
+                    "There is no direct cure for an infected plant. Remove severely infected plants where appropriate and manage insect vectors such as whiteflies or aphids using integrated pest management.",
+
+                prevention:
+                    "Use certified disease-free planting material, remove infected crop residues and manage insect vectors."
+
+            };
+
+        }
+
+
+        // APPLE SCAB
+
+        else if (disease.includes("scab")) {
+
+            advice = {
+
+                description:
+                    "Scab is a fungal disease that commonly affects apple leaves and fruits.",
+
+                symptoms:
+                    "Olive-green to dark spots on leaves, sometimes followed by yellowing and leaf drop.",
+
+                treatment:
+                    "Remove infected fallen leaves and affected plant debris. Seek local advice on appropriate fungicide management.",
+
+                prevention:
+                    "Prune for good airflow and maintain orchard sanitation."
+
+            };
+
+        }
+
+
+        // SPIDER MITES
+
+        else if (disease.includes("spider mite")) {
+
+            advice = {
+
+                description:
+                    "Spider mites are tiny pests that feed on plant cells.",
+
+                symptoms:
+                    "Small pale spots, bronzing, yellowing and sometimes fine webbing underneath leaves.",
+
+                treatment:
+                    "Inspect leaf undersides, wash plants with water where appropriate and seek advice about suitable biological or registered mite-control methods.",
+
+                prevention:
+                    "Monitor plants regularly, reduce dust and conserve beneficial predatory insects."
+
+            };
+
+        }
+
+
+        // BACTERIAL DISEASE
+
+        else if (disease.includes("bacterial")) {
+
+            advice = {
+
+                description:
+                    "Bacterial infection may damage leaves, stems and other plant tissues.",
+
+                symptoms:
+                    "Water-soaked spots, dark lesions, yellowing or leaf damage.",
+
+                treatment:
+                    "Remove infected plant parts, disinfect pruning tools and avoid handling wet plants. Consult an agricultural expert for suitable control measures.",
+
+                prevention:
+                    "Use disease-free seeds, maintain proper spacing and avoid overhead irrigation."
+
+            };
+
+        }
+
+
+        // GENERAL FUNGAL DISEASE
+
+        else if (
+
+            disease.includes("fungal") ||
+            disease.includes("leaf mold") ||
+            disease.includes("leaf spot") ||
+            disease.includes("septoria") ||
+            disease.includes("black rot") ||
+            disease.includes("anthracnose") ||
+            disease.includes("esca") ||
+            disease.includes("blight")
+
+        ) {
+
+            advice = {
+
+                description:
+                    "The predicted condition is consistent with a possible fungal leaf disease.",
+
+                symptoms:
+                    "Symptoms may include leaf spots, discoloration, lesions or drying of affected tissues.",
+
+                treatment:
+                    "Remove severely affected leaves, improve air circulation and avoid overhead watering. Obtain crop-specific advice before applying disease-control products.",
+
+                prevention:
+                    "Maintain crop hygiene, use healthy planting material and remove infected plant debris."
+
+            };
+
+        }
+
+
+        // GENERAL FALLBACK
+
+        if (!advice) {
+
+            advice = {
+
+                description:
+                    "The AI model identified a possible plant disease. More crop-specific diagnosis may be required.",
+
+                symptoms:
+                    "Symptoms depend on the identified disease and plant species.",
+
+                treatment:
+                    "Isolate affected plants if practical, photograph the symptoms and consult a local agricultural expert before choosing a treatment.",
+
+                prevention:
+                    "Use healthy planting material, maintain good crop hygiene and monitor the plant regularly."
+
+            };
+
+        }
+
+
+        // DISPLAY RECOMMENDATIONS
+
+        const sections = [
+
+            {
+                icon: "🔍",
+                title: "Disease Information",
+                text: advice.description
+            },
+
+            {
+                icon: "⚠️",
+                title: "Common Symptoms",
+                text: advice.symptoms
+            },
+
+            {
+                icon: "💊",
+                title: "Recommended Treatment",
+                text: advice.treatment
+            },
+
+            {
+                icon: "🛡️",
+                title: "Prevention Tips",
+                text: advice.prevention
+            }
+
+        ];
+
+
+        sections.forEach(function(item) {
+
+            const card = document.createElement("div");
+
+            card.className = "treatment-item";
+
+            const heading = document.createElement("h4");
+
+            heading.textContent = item.icon + " " + item.title;
+
+            const paragraph = document.createElement("p");
+
+            paragraph.textContent = item.text;
+
+            card.appendChild(heading);
+
+            card.appendChild(paragraph);
+
+            treatmentContent.appendChild(card);
+
+        });
+
+
+        // DISCLAIMER
+
+        const warning = document.createElement("div");
+
+        warning.className = "treatment-warning";
+
+        const warningTitle = document.createElement("strong");
+
+        warningTitle.textContent = "Important: ";
+
+        warning.appendChild(warningTitle);
+
+        warning.appendChild(document.createTextNode(
+            "These are general management suggestions, not a confirmed agricultural prescription. AI predictions can be incorrect. Confirm the disease with an agricultural expert before applying pesticides or other chemical treatments. Always follow registered product labels."
+        ));
+
+        treatmentContent.appendChild(warning);
+
+    }
+
+</script>
+
+</body>
+</html>
